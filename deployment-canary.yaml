@@ -1,0 +1,70 @@
+# 카나리(canary) 묶음. 새 버전을 일부 트래픽에만 먼저 내보내 확인하는 용도.
+# Istio VirtualService로 가중치(예: 20%)나 헤더로 이쪽에 보낼 수 있다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app-canary
+  namespace: demo
+  labels:
+    app: demo-app
+    track: canary
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-app
+      track: canary
+  template:
+    metadata:
+      labels:
+        app: demo-app
+        track: canary
+    spec:
+      containers:
+        - name: demo-app
+          image: docker.io/phillip0919/demo-app:0.1.0
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: APP_TRACK
+              value: canary
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          # 컨테이너 보안: root 실행 금지(이미지는 uid 101), 권한 상승 금지, 리눅스 권한 모두 제거
+          # (Pod 단위가 아니라 컨테이너 단위로 둔다. Istio를 넣으면 붙는 istio-init은 root가 필요하다)
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi

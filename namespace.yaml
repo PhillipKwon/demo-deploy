@@ -1,0 +1,9 @@
+# 앱 전용 네임스페이스.
+# istio-injection 라벨: Istio를 설치한 뒤 이 네임스페이스에 새로 뜨는 Pod에 Envoy 사이드카를 넣으라는 표시.
+# Istio가 없을 때는 아무 일도 하지 않는다.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+  labels:
+    istio-injection: enabled
