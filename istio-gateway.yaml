@@ -1,0 +1,18 @@
+# 인그레스 게이트웨이(istio-system의 istio-ingressgateway Pod)가 80 포트로 받을 요청을 정한다.
+# 지금은 IP로 들어온 요청(HAProxy 경유)도 받으려고 모든 호스트(*)를 받는다.
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: demo-gateway
+  namespace: demo
+spec:
+  # 이 라벨을 가진 게이트웨이 Pod에 설정을 내려보낸다
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts:
+        - "*"

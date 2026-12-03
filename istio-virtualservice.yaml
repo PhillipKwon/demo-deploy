@@ -1,0 +1,40 @@
+# 게이트웨이로 들어온 요청을 stable/canary로 나눈다 (요청마다 Envoy가 고른다: L7 분산).
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: demo-app
+  namespace: demo
+spec:
+  # 지금은 IP로 들어온 요청도 받도록 모든 호스트(*). 다른 앱을 게이트웨이에 붙이면 그 앱은 자기 호스트 이름으로 나눈다
+  hosts:
+    - "*"
+  gateways:
+    - demo-gateway
+  http:
+    # 1) 헤더 x-canary: true가 있으면 canary로만 보낸다 (내부 시험용)
+    - name: canary-by-header
+      match:
+        - headers:
+            x-canary:
+              exact: "true"
+      route:
+        - destination:
+            host: demo-app.demo.svc.cluster.local
+            port:
+              number: 80
+            subset: canary
+    # 2) 나머지는 stable 80%, canary 20%
+    - name: weighted
+      route:
+        - destination:
+            host: demo-app.demo.svc.cluster.local
+            port:
+              number: 80
+            subset: stable
+          weight: 80
+        - destination:
+            host: demo-app.demo.svc.cluster.local
+            port:
+              number: 80
+            subset: canary
+          weight: 20

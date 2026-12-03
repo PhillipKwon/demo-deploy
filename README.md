@@ -11,6 +11,9 @@ Argo CD가 이 저장소의 `main` 브랜치를 지켜보다가 바뀌면 클러
 | `deployment-stable.yaml` | 안정 버전 2개 (`track: stable`). Downward API 환경변수, probe, 자원 요청·제한, 컨테이너 보안 설정 |
 | `deployment-canary.yaml` | 카나리 1개 (`track: canary`) |
 | `service.yaml` | ClusterIP `demo-app`(80→8080), NodePort `demo-app-nodeport`(30080) |
+| `istio-gateway.yaml` | 게이트웨이가 80으로 받을 호스트(지금은 `*`) |
+| `istio-destinationrule.yaml` | track 라벨로 stable·canary 묶음 |
+| `istio-virtualservice.yaml` | 헤더 `x-canary: true`면 canary, 나머지는 stable 80 / canary 20 |
 | `kustomization.yaml` | 위 파일 묶음 |
 
 ## 적용과 확인 (bastion)

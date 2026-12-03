@@ -1,5 +1,5 @@
 # kustomize 묶음. Argo CD와 kubectl apply -k가 이 목록대로 적용한다.
-# Istio 리소스(Gateway, VirtualService, DestinationRule)는 Day 2에 추가한다.
+# Istio 리소스는 Istio(CRD)를 설치한 뒤에 추가했다 (CRD가 없으면 Argo CD 동기화가 실패한다).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
@@ -7,3 +7,6 @@ resources:
   - deployment-stable.yaml
   - deployment-canary.yaml
   - service.yaml
+  - istio-gateway.yaml
+  - istio-destinationrule.yaml
+  - istio-virtualservice.yaml
