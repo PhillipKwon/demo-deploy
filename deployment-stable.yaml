@@ -10,6 +10,7 @@ metadata:
     track: stable
 spec:
   replicas: 2
+  revisionHistoryLimit: 1
   selector:
     matchLabels:
       app: demo-app
