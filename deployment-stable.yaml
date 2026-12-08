@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: demo-app
-          image: docker.io/phillip0919/demo-app:4-9adf85a
+          image: docker.io/phillip0919/demo-app:5-bce57ca
           ports:
             - name: http
               containerPort: 8080
